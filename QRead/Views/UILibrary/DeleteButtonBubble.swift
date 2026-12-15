@@ -1,10 +1,3 @@
-//
-//  DeleteButtonBubble.swift
-//  QRead
-//
-//  Created by Jan on 09.08.25.
-//
-
 import SwiftUI
 
 struct DeleteButtonBubble: View {

@@ -20,23 +20,6 @@ Simply launch the app, point your MacBook’s camera at a QR code, and the app w
 
 ![Screenshot of the application which shows a qr code being scanned and the list of previously scanned codes.](public/QR-Reader-for-Mac-screenshot.jpg)
 
-## Contributing
-
-If you’d like to add support for additional QR code data types:
-
-1. Implement a new `HistoryItemData`
-2. Add it to `QRCodeUtils.historyItemDataFromQRCode`
-3. Create a view that extends `HistoryItemViewBase`
-4. Integrate your view into `HistoryItemView`
-
-We welcome pull requests and improvements from the community.
-
 ## Development
 
-To run the project locally:
-
-1. Clone the repository
-2. Open the project in Xcode
-3. Build and run
-
-That’s it — you’re ready to go!
+Open `QRead.xcodeproj` in Xcode and run the QRead scheme. The app uses Swift 6 and targets macOS 15.5 or later. Grant camera access to scan codes. The app requests Contacts access only when you choose Save.

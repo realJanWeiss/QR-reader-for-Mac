@@ -1,51 +1,46 @@
-//
-//  ContentView.swift
-//  QRead
-//
-//  Created by Jan on 29.07.25.
-//
-
 import SwiftUI
 
 struct ContentView: View {
-    @StateObject private var historyManager: QRCodeHistoryManager
-    @StateObject private var viewModel: CameraViewModel
+    @State private var model = ScannerModel()
+    @State private var attempt = 0
+    private let historyWidth: CGFloat = 400
 
-    init() {
-        let sharedHistoryManager = QRCodeHistoryManager()
-        _historyManager = StateObject(wrappedValue: sharedHistoryManager)
-        _viewModel = StateObject(wrappedValue: CameraViewModel(historyManager: sharedHistoryManager))
-   }
-    
     var body: some View {
         ZStack(alignment: .topTrailing) {
-            if viewModel.hasCameraAccess {
-                CameraPreviewView(session: viewModel.captureSession)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-                if !historyManager.history.isEmpty {
-                    HistoryView()
-                        .frame(maxWidth: 400)
+            camera
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            if !model.items.isEmpty {
+                HistoryView(items: model.items) { id in
+                    Task { await model.remove(id) }
                 }
-            } else {
-                Text("Camera access is required. Please enable it in System Settings.")
-                    .foregroundColor(.red)
-                    .padding()
+                .frame(maxWidth: historyWidth)
             }
         }
-        .onAppear(perform: viewModel.requestCameraAccess)
-        .alert(isPresented: $viewModel.showError) {
-            Alert(
-                title: Text("Error"),
-                message: Text(viewModel.errorMessage),
-                dismissButton: .default(Text("OK"))
-            )
+        .frame(minWidth: 680, minHeight: 400)
+        .task(id: attempt) { await model.run() }
+        .alert("History unavailable", isPresented: Binding(
+            get: { model.historyError != nil },
+            set: { if !$0 { model.historyError = nil } }
+        )) {
+            Button("OK") {}
+        } message: {
+            Text(model.historyError ?? "")
         }
-        .environmentObject(historyManager)
     }
-}
 
-#Preview(traits: .sizeThatFitsLayout) {
-    ContentView()
-        .frame(minHeight: 400)
+    @ViewBuilder private var camera: some View {
+        switch model.phase {
+        case .starting:
+            ProgressView()
+        case .scanning(let scanner):
+            CameraPreviewView(session: scanner.previewSession)
+        case .unavailable(let message):
+            VStack {
+                Text(message)
+                Button("Try Again") { attempt += 1 }
+            }
+            .padding()
+            .padding(.trailing, model.items.isEmpty ? 0 : historyWidth)
+        }
+    }
 }

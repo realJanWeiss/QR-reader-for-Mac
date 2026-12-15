@@ -1,28 +1,21 @@
-//
-//  CameraPreviewView.swift
-//  QRead
-//
-//  Created by Jan on 29.07.25.
-//
-
-import SwiftUI
 import AVFoundation
+import SwiftUI
 
 struct CameraPreviewView: NSViewRepresentable {
     let session: AVCaptureSession
-    
+
     func makeNSView(context: Context) -> NSView {
         let view = NSView()
+        let preview = AVCaptureVideoPreviewLayer(session: session)
+        preview.videoGravity = .resizeAspectFill
+        view.layer = preview
         view.wantsLayer = true
-        let previewLayer = AVCaptureVideoPreviewLayer(session: session)
-        previewLayer.videoGravity = .resizeAspectFill
-        view.layer = previewLayer
         return view
     }
-    
-    func updateNSView(_ nsView: NSView, context: Context) {
-        if let layer = nsView.layer as? AVCaptureVideoPreviewLayer {
-            layer.session = session
-        }
+
+    func updateNSView(_ view: NSView, context: Context) {
+        guard let preview = view.layer as? AVCaptureVideoPreviewLayer,
+              preview.session !== session else { return }
+        preview.session = session
     }
 }
