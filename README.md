@@ -22,4 +22,4 @@ Simply launch the app, point your MacBook’s camera at a QR code, and the app w
 
 ## Development
 
-Open `QRead.xcodeproj` in Xcode and run the QRead scheme. The app uses Swift 6 and targets macOS 15.5 or later. Grant camera access to scan codes. The app requests Contacts access only when you choose Save.
+Open `QRead.xcodeproj` in Xcode and run the QRead scheme. The app uses Swift 6 and targets macOS 26 or later. Grant camera access to scan codes. The app requests Contacts access only when you choose Save.
